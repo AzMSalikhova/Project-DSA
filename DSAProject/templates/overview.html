@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Обзор системы{% endblock %}
+{% block content %}
+<h1 class="text-4xl font-bold mb-2">Посмотри что стоит за каждым рейсом</h1>
+<p class="text-gray-400 mb-8">Дашборд для анализа задержек, хабов и схожести маршрутов по базе из 150 000 записей.</p>
+
+<div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+    <div class="glass p-5 glow-blue">
+        <p class="text-xs text-gray-400 uppercase">Всего рейсов</p>
+        <p class="text-3xl font-bold mono mt-2">150,000</p>
+    </div>
+    <div class="glass p-5">
+        <p class="text-xs text-gray-400 uppercase">Средняя задержка</p>
+        <p class="text-3xl font-bold mono mt-2">42.8 <span class="text-sm text-gray-500">min</span></p>
+    </div>
+    <div class="glass p-5">
+        <p class="text-xs text-gray-400 uppercase">Главный хаб</p>
+        <p class="text-3xl font-bold mono mt-2 text-[#38E6B0]">FRA</p>
+    </div>
+    <div class="glass p-5 glow-purple">
+        <p class="text-xs text-gray-400 uppercase">Статус алгоритмов</p>
+        <p class="text-sm text-green-400 mt-2">● 7/7 онлайн</p>
+    </div>
+</div>
+
+<div class="glass p-6 h-64 flex flex-col justify-between">
+    <div class="flex justify-between items-center">
+        <h3 class="text-sm font-bold text-gray-400 uppercase">Телеметрия задержек</h3>
+        <span class="text-xs text-gray-500">Средняя задержка по окнам анализа</span>
+    </div>
+    <svg viewBox="0 0 100 30" class="w-full h-32 text-[#4389FF]">
+        <path d="M0,25 Q10,20 20,22 T40,15 T60,18 T80,10 T100,5" fill="none" stroke="currentColor" stroke-width="1.5" />
+        <path d="M0,28 Q10,25 20,26 T40,20 T60,22 T80,15 T100,12" fill="none" stroke="#7958e9" stroke-width="1.5" stroke-dasharray="2,2" />
+    </svg>
+</div>
+{% endblock %}

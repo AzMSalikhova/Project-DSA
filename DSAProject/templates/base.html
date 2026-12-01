@@ -2,22 +2,118 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <title>Airline CRM</title>
+    <title>Airlines Analytics</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: { extend: { fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] }, colors: { base: '#080d19', panel: '#101827' } } }
+        }
+    </script>
+    <style>
+        body { background-color: #080d19; color: #e5eaf5; }
+        .glass { background: #101827; border: 1px solid #1c293c; border-radius: 12px; }
+
+        .nav-link {
+            color: #91a4c1;
+            transition: 0.2s;
+            margin-bottom: 4px;
+        }
+        .nav-link:hover {
+            color: white;
+            background: #121e31;
+            border-radius: 8px;
+        }
+
+        .nav-link.active {
+            background: #0c1423;
+            color: white;
+            border-radius: 8px;
+            border-left: 3px solid #4389FF;
+            font-weight: 500;
+            box-shadow: inset 0 0 10px rgba(67, 137, 255, 0.05);
+        }
+    </style>
 </head>
-<body>
-    <nav style="margin-bottom: 20px; padding: 10px; background: #eee; border-bottom: 1px solid #ccc;">
-        <b>Airline CRM</b> |
-        <a href="/dashboard">Поиск рейсов</a> |
-        <a href="/analytics">Аналитика</a>
+<body class="flex h-screen overflow-hidden">
 
-        <form action="/api/logout" method="POST" style="display:inline; float:right; margin:0;">
-            <button type="submit">Выйти</button>
-        </form>
-    </nav>
+    <aside class="w-64 bg-[#080e1a] border-r border-[#1c293c] flex flex-col">
+        <div class="p-6 text-xl font-bold flex items-center gap-2">
+            <span class="text-[#4389FF]">✈️</span> Airlines
+        </div>
 
-    <div class="content" style="padding: 20px;">
-        {% block content %}
-        {% endblock %}
-    </div>
+        <nav class="flex-1 px-4 space-y-1 overflow-y-auto">
+            <a href="/overview" class="nav-link flex items-center justify-between px-4 py-2.5 text-sm {% if request.url.path == '/overview' %}active{% endif %}">
+                <div class="flex items-center gap-3"><span>📊</span> Обзор</div>
+                {% if request.url.path == '/overview' %}<span class="w-1.5 h-1.5 rounded-full bg-[#4389FF] shadow-[0_0_8px_#4389FF]"></span>{% endif %}
+            </a>
+
+            <a href="/search" class="nav-link flex items-center justify-between px-4 py-2.5 text-sm {% if request.url.path == '/search' %}active{% endif %}">
+                <div class="flex items-center gap-3"><span>🔍</span> Поиск рейса</div>
+                {% if request.url.path == '/search' %}<span class="w-1.5 h-1.5 rounded-full bg-[#4389FF] shadow-[0_0_8px_#4389FF]"></span>{% endif %}
+            </a>
+
+            <a href="/delays" class="nav-link flex items-center justify-between px-4 py-2.5 text-sm {% if request.url.path == '/delays' %}active{% endif %}">
+                <div class="flex items-center gap-3"><span>⏱️</span> Задержки</div>
+                {% if request.url.path == '/delays' %}<span class="w-1.5 h-1.5 rounded-full bg-[#4389FF] shadow-[0_0_8px_#4389FF]"></span>{% endif %}
+            </a>
+
+            <a href="/compensation" class="nav-link flex items-center justify-between px-4 py-2.5 text-sm {% if request.url.path == '/compensation' %}active{% endif %}">
+                <div class="flex items-center gap-3"><span>💰</span> Компенсации</div>
+                {% if request.url.path == '/compensation' %}<span class="w-1.5 h-1.5 rounded-full bg-[#4389FF] shadow-[0_0_8px_#4389FF]"></span>{% endif %}
+            </a>
+
+            <a href="/priority" class="nav-link flex items-center justify-between px-4 py-2.5 text-sm {% if request.url.path == '/priority' %}active{% endif %}">
+                <div class="flex items-center gap-3"><span>🚨</span> Приоритет</div>
+                {% if request.url.path == '/priority' %}<span class="w-1.5 h-1.5 rounded-full bg-[#4389FF] shadow-[0_0_8px_#4389FF]"></span>{% endif %}
+            </a>
+
+            <a href="/hubs" class="nav-link flex items-center justify-between px-4 py-2.5 text-sm {% if request.url.path == '/hubs' %}active{% endif %}">
+                <div class="flex items-center gap-3"><span>🌐</span> Хабы </div>
+                {% if request.url.path == '/hubs' %}<span class="w-1.5 h-1.5 rounded-full bg-[#4389FF] shadow-[0_0_8px_#4389FF]"></span>{% endif %}
+            </a>
+
+            <a href="/stats" class="nav-link flex items-center justify-between px-4 py-2.5 text-sm {% if request.url.path == '/stats' %}active{% endif %}">
+                <div class="flex items-center gap-3"><span>📈</span> Статистика</div>
+                {% if request.url.path == '/stats' %}<span class="w-1.5 h-1.5 rounded-full bg-[#4389FF] shadow-[0_0_8px_#4389FF]"></span>{% endif %}
+            </a>
+
+            <a href="/similarity" class="nav-link flex items-center justify-between px-4 py-2.5 text-sm {% if request.url.path == '/similarity' %}active{% endif %}">
+                <div class="flex items-center gap-3"><span>🧬</span> Схожесть</div>
+                {% if request.url.path == '/similarity' %}<span class="w-1.5 h-1.5 rounded-full bg-[#4389FF] shadow-[0_0_8px_#4389FF]"></span>{% endif %}
+            </a>
+        </nav>
+    </aside>
+
+    <main class="flex-1 overflow-y-auto">
+        <header class="h-16 border-b border-[#1c293c] flex items-center justify-between px-8 bg-[#080d19]/80 sticky top-0 z-10">
+            <h1 class="text-lg font-semibold text-white">{% block title %}Обзор{% endblock %}</h1>
+            <div class="flex items-center gap-4 text-sm">
+                <span class="flex items-center gap-2 text-green-400"><span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span> База данных: 150 000 записей</span>
+            </div>
+        </header>
+
+        <div class="p-8 max-w-6xl mx-auto">
+            {% block content %}{% endblock %}
+
+            <div class="mt-16 border-t border-[#1c293c] pt-8 mb-12">
+                <h3 class="text-sm font-bold text-gray-500 uppercase tracking-wider mb-4">Часто задаваемые вопросы</h3>
+                <div class="space-y-3">
+                    <details class="glass p-4 cursor-pointer group">
+                        <summary class="text-gray-300 font-medium group-open:text-white">Что такое хаб?</summary>
+                        <p class="mt-2 text-sm text-gray-400"> В авиации хаб (от англ. hub — узел, ступица) — это крупный аэропорт-пересадочный узел. Авиакомпании используют модель «хаб и спицы» (hub-and-spoke). Вместо того чтобы летать напрямую из каждого города в каждый (что невыгодно), они свозят пассажиров из маленьких городов в один большой хаб, там происходит пересадка, и пассажиры летят дальше в свои конечные города. Примеры: Дубай (DXB) для Emirates, Стамбул (IST) для Turkish Airlines, Шереметьево (SVO) для Аэрофлота. </p>
+                    </details>
+                    <details class="glass p-4 cursor-pointer group">
+                        <summary class="text-gray-300 font-medium group-open:text-white">Как считается сумма задержек на отрезке?</summary>
+                        <p class="mt-2 text-sm text-gray-400">Дерево отрезков (Segment Tree). Вместо перебора всех элементов мы за O(log n) собираем сумму из готовых узлов.</p>
+                    </details>
+                    <details class="glass p-4 cursor-pointer group">
+                        <summary class="text-gray-300 font-medium group-open:text-white">Что такое 95% доверительный интервал?</summary>
+                        <p class="mt-2 text-sm text-gray-400">Диапазон, в который с вероятностью 95% попадает истинное значение медианы, если бы мы взяли другую случайную выборку рейсов. Считается методом бутстрап: 1000 псевдовыборок с возвращением, отбрасываем по 2,5% с каждого края.</p>
+                    </details>
+                </div>
+            </div>
+        </div>
+    </main>
 </body>
 </html>

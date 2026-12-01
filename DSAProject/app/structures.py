@@ -1,5 +1,5 @@
 import numpy as np
-
+from datasketch import MinHash
 
 class MyHashMap:
     MAX_LOAD_FACTOR = 0.75
@@ -39,6 +39,7 @@ class MyHashMap:
         if (self.size + 1) / self.capacity > self.MAX_LOAD_FACTOR:
             self._resize()
             idx = self._index(key)
+
             bucket = self.buckets[idx]
 
         bucket.append((key, value))
@@ -74,13 +75,12 @@ class MyHashMap:
 
 
 class SegmentTree:
-
     def __init__(self, a):
         self.length = len(a)
         if self.length == 0:
           raise ValueError('Пустой массив не поддерживается')
 
-        self.a = list(a) # копия исходного массива
+        self.a = list(a)
         self.tree = [0] * (4 * self.length)
         self._build(1, 0, self.length - 1)
 
@@ -117,7 +117,7 @@ class SegmentTree:
         if pos < 0 or pos >= self.length:
             raise IndexError("Некорректная позиция обновления")
 
-        self.a[pos] = value
+        self.a[pos] = value # обновляем в исходном массиве
         self._update(1, 0, self.length - 1, pos, value)
 
     def _update(self, v, tl, tr, pos, value):
@@ -136,7 +136,6 @@ class SegmentTree:
 
 
 class BinarySearch:
-
     def __init__(self, data):
         self.data = np.array(data)
 
@@ -159,19 +158,28 @@ class BinarySearch:
 
         return left
 
+    def find_threshold_with_flights(self, k, flights_df):
+        threshold = self.find_threshold(k)
+        if threshold is None:
+            return None, []
+
+        delayed_flights = flights_df[flights_df["departure_delay_min"] >= threshold]
+        top_delayed = delayed_flights.nlargest(k, "departure_delay_min")
+
+        return threshold, top_delayed.to_dict("records")
+
 
 class BinaryHeap:
-
     def __init__(self):
         self.heap = []
 
     def insert(self, flight_id, delay):
-
         self.heap.append((delay, flight_id))
         self._sift_up(len(self.heap) - 1)
 
     def _sift_up(self, index):
         parent = (index - 1) // 2
+
         if index > 0 and self.heap[index][0] > self.heap[parent][0]:
             self.heap[index], self.heap[parent] = self.heap[parent], self.heap[index]
             self._sift_up(parent)
@@ -179,12 +187,14 @@ class BinaryHeap:
     def extract_max(self):
         if not self.heap:
             return None
+
         if len(self.heap) == 1:
             return self.heap.pop()
 
         max_val = self.heap[0]
         self.heap[0] = self.heap.pop()
         self._sift_down(0)
+
         return max_val
 
     def _sift_down(self, index):
@@ -201,32 +211,133 @@ class BinaryHeap:
             self.heap[index], self.heap[largest] = self.heap[largest], self.heap[index]
             self._sift_down(largest)
 
+    def peek_top(self, n):
+        copy = list(self.heap)
+        result = []
+        for _ in range(min(n, len(copy))):
 
-def calculate_pagerank(routes, num_iterations=20, d=0.85):
-    airports = set()
-    for origin, dest in routes:
-        airports.add(origin)
-        airports.add(dest)
+            if not copy:
+                break
+            if len(copy) == 1:
+                result.append(copy.pop())
+            else:
+                max_val = copy[0]
+                copy[0] = copy.pop()
+                idx = 0
 
-    n = len(airports)
-    if n == 0: return {}
+                while True:
+                    largest = idx
+                    l = 2 * idx + 1
+                    r = 2 * idx + 2
 
-    ranks = {airport: 1.0 / n for airport in airports}
+                    if l < len(copy) and copy[l][0] > copy[largest][0]:
+                        largest = l
+                    if r < len(copy) and copy[r][0] > copy[largest][0]:
+                        largest = r
+                    if largest != idx:
+                        copy[idx], copy[largest] = copy[largest], copy[idx]
+                        idx = largest
+                    else:
+                        break
 
-    out_links = {airport: [] for airport in airports}
-    for origin, dest in routes:
-        out_links[origin].append(dest)
+                result.append(max_val)
+        return result
 
-    for _ in range(num_iterations):
-        new_ranks = {}
-        for airport in airports:
-            rank = (1 - d) / n
 
-            for other in airports:
-                if airport in out_links[other]:
-                    rank += d * (ranks[other] / len(out_links[other]))
+class PageRank:
+    def __init__(self, routes, d=0.85, iterations=20):
+        self.routes = list(set(routes))
+        self.d = d
+        self.iterations = iterations
+        self.ranks = {}
+        self._compute()
 
-            new_ranks[airport] = rank
-        ranks = new_ranks
+    def _compute(self):
+        nodes = set()
+        out_links = {}
 
-    return sorted(ranks.items(), key=lambda x: x[1], reverse=True)
+        for u, v in self.routes:
+            nodes.add(u)
+            nodes.add(v)
+            if u not in out_links:
+                out_links[u] = set()
+            out_links[u].add(v)
+
+        n = len(nodes)
+        if n == 0:
+            return
+
+        self.ranks = {node: 1.0 / n for node in nodes}
+
+        for _ in range(self.iterations):
+            new_ranks = {}
+            for node in nodes:
+                rank = (1 - self.d) / n
+
+                for u, v in self.routes:
+                    if v == node:
+                        out_degree = len(out_links[u])
+                        if out_degree > 0:
+                            rank += self.d * (self.ranks[u] / out_degree)
+
+                new_ranks[node] = rank
+            self.ranks = new_ranks
+
+    def get_top(self, k=5):
+        return sorted(self.ranks.items(), key=lambda x: x[1], reverse=True)[:k]
+
+class Bootstrap:
+    def __init__(self, values, repeats=1000, statistic=np.median, seed=42):
+        rng = np.random.default_rng(seed)
+        n = len(values)
+        results = []
+
+        for _ in range(repeats):
+            sample = rng.choice(values, size=n, replace=True)
+            results.append(statistic(sample))
+
+        self.observed = float(statistic(values))
+        self.lower = float(np.percentile(results, 2.5))
+        self.upper = float(np.percentile(results, 97.5))
+
+
+class LSHIndex:
+    def __init__(self, profiles, band_size=2):
+        self.profiles = profiles
+        self.band_size = band_size
+        self.signatures = {}
+        self.index = {}
+
+        for name, items in profiles.items():
+            mh = MinHash(num_perm=128, seed=42)
+
+            for item in sorted(items):
+                mh.update(str(item).encode('utf-8'))
+            sig = tuple(int(x) for x in mh.hashvalues)
+            self.signatures[name] = sig
+
+            for b in range(0, 128, band_size):
+                key = (b, sig[b:b + band_size])
+                self.index.setdefault(key, set()).add(name)
+
+    def find_candidates(self, name):
+        if name not in self.signatures:
+            return []
+        candidates = set()
+
+        for b in range(0, 128, self.band_size):
+            band = self.signatures[name][b:b + self.band_size]
+            key = (b, band)
+
+            if key in self.index:
+                candidates.update(self.index[key])
+        candidates.discard(name)
+
+        return list(candidates)
+
+    def jaccard(self, name1, name2):
+        a = self.profiles.get(name1, set())
+        b = self.profiles.get(name2, set())
+        union = len(a | b)
+
+        return len(a & b) / union if union > 0 else 1.0

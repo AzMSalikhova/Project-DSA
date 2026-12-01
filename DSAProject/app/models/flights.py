@@ -1,35 +1,49 @@
 from app.database import Base
+
 from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy import String
 
 class Flight(Base):
-    """Модель рейса для хранения в базе данных.
-
-    Attributes:
-        id (int): Внутренний первичный ключ БД(сам генерируется - с целыми числами БД легче работает, чем с самим первичным ключом таблицы).
-        flight_id (str): Уникальный идентификатор рейса.
-        airline (str): Название авиакомпании.
-        origin_airport (str): Код аэропорта вылета.
-        destination_airport (str): Код аэропорта назначения.
-        departure_delay_min (int): Задержка вылета в минутах.
-        aircraft_type (str): Модель воздушного судна.
-        weather_condition (str): Погодные условия во время рейса.
-        passenger_count (int): Количество пассажиров на борту.
-        ticket_revenue_usd (float): Выручка от продажи билетов в долларах.
-    """
-
     __tablename__ = "flights"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-
     flight_id: Mapped[str] = mapped_column(String(50), unique=True)
     airline: Mapped[str] = mapped_column(String(100))
+    flight_number: Mapped[int] = mapped_column(default=0)
+    aircraft_type: Mapped[str] = mapped_column(String(50), default="Unknown")
     origin_airport: Mapped[str] = mapped_column(String(10))
     destination_airport: Mapped[str] = mapped_column(String(10))
     departure_delay_min: Mapped[int] = mapped_column(default=0)
-
-    aircraft_type: Mapped[str] = mapped_column(String(20), default="Unknown")
+    arrival_delay_min: Mapped[int] = mapped_column(default=0)
+    delay_category: Mapped[str] = mapped_column(String(50), default="Unknown")
+    delay_reason: Mapped[str] = mapped_column(String(100), default="Unknown")
+    temperature_c: Mapped[float] = mapped_column(default=0.0)
+    visibility_km: Mapped[float] = mapped_column(default=0.0)
+    wind_speed: Mapped[float] = mapped_column(default=0.0)
     weather_condition: Mapped[str] = mapped_column(String(50), default="Unknown")
+    aircraft_age: Mapped[int] = mapped_column(default=0)
+    fuel_consumption: Mapped[float] = mapped_column(default=0.0)
+    maintenance_status: Mapped[str] = mapped_column(String(50), default="Unknown")
     passenger_count: Mapped[int] = mapped_column(default=0)
+    occupancy_rate: Mapped[float] = mapped_column(default=0.0)
+    business_class_passengers: Mapped[int] = mapped_column(default=0)
+    economy_class_passengers: Mapped[int] = mapped_column(default=0)
+    ground_time_min: Mapped[int] = mapped_column(default=0)
+    taxi_time_min: Mapped[int] = mapped_column(default=0)
+    flight_distance_km: Mapped[float] = mapped_column(default=0.0)
+    flight_duration_min: Mapped[int] = mapped_column(default=0)
     ticket_revenue_usd: Mapped[float] = mapped_column(default=0.0)
-    # далее добавлю остальные поля для новых структур...
+    operational_cost_usd: Mapped[float] = mapped_column(default=0.0)
+    profit_usd: Mapped[float] = mapped_column(default=0.0)
+    day_of_week: Mapped[str] = mapped_column(String(20), default="Unknown")
+    month: Mapped[int] = mapped_column(default=1)
+    quarter: Mapped[int] = mapped_column(default=1)
+    year: Mapped[int] = mapped_column(default=2024)
+    holiday_flag: Mapped[int] = mapped_column(default=0)
+    cancellation_flag: Mapped[int] = mapped_column(default=0)
+    diversion_flag: Mapped[int] = mapped_column(default=0)
+    delay_risk_score: Mapped[float] = mapped_column(default=0.0)
+    customer_satisfaction: Mapped[float] = mapped_column(default=0.0)
+    carbon_emission_kg: Mapped[float] = mapped_column(default=0.0)
+    predicted_delay_probability: Mapped[float] = mapped_column(default=0.0)
+    operational_efficiency_score: Mapped[float] = mapped_column(default=0.0)
