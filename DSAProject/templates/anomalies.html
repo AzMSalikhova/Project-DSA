@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Аномалии{% endblock %}
+
+{% block content %}
+<h1 class="text-3xl font-bold mb-2">Поиск "аномальных" рейсов.</h1>
+<p class="text-gray-400 mb-8">Ищем рейсы, которые выбиваются из общей картины по задержке, выручке и числу пассажиров.</p>
+
+{% if error %}
+<div class="bg-red-900/30 text-red-400 p-4 rounded-lg mb-6">{{ error }}</div>
+{% endif %}
+
+{% if anomalies %}
+<div class="glass overflow-hidden">
+    <div class="p-4 bg-[#0c1423] border-b border-[#1c293c] grid grid-cols-6 gap-4 text-xs font-bold text-gray-400 uppercase tracking-wider">
+        <div class="col-span-2">Рейс / Авиакомпания</div>
+        <div class="text-center">Задержка</div>
+        <div class="text-center">Выручка</div>
+        <div class="text-center">Пассажиры</div>
+        <div class="text-right">Anomaly Score</div>
+    </div>
+
+    <ul class="divide-y divide-[#1c293c]">
+        {% for flight in anomalies %}
+        <li class="p-4 grid grid-cols-6 gap-4 items-center hover:bg-[#121e31] transition">
+            <div class="col-span-2 flex flex-col min-w-0">
+                <span class="font-bold text-white mono">{{ flight['flight_id'] }}</span>
+                <span class="text-xs text-gray-500 truncate">{{ flight['airline'] }}</span>
+            </div>
+
+            <div class="text-center">
+                <span class="mono text-sm {% if flight['departure_delay_min'] > 100 %}text-red-400{% else %}text-gray-300{% endif %} whitespace-nowrap">
+                    {{ flight['departure_delay_min'] }} мин
+                </span>
+            </div>
+
+            <div class="text-center">
+                <span class="mono text-sm text-[#38E6B0] whitespace-nowrap">
+                    ${{ "%.0f"|format(flight['ticket_revenue_usd']) }}
+                </span>
+            </div>
+
+            <div class="text-center">
+                <span class="mono text-sm text-gray-300">{{ flight['passenger_count'] }}</span>
+            </div>
+
+            <div class="text-right flex flex-col items-end">
+                <span class="mono text-sm font-bold text-[#4389FF]">{{ "%.3f"|format(flight['anomaly_score']) }}</span>
+                {% if flight['iqr_flag'] %}
+                    <span class="text-[10px] text-gray-400 bg-gray-800 px-1.5 py-0.5 rounded mt-1 whitespace-nowrap">Найден IQR</span>
+                {% else %}
+                    <span class="text-[10px] text-red-400 bg-red-900/30 px-1.5 py-0.5 rounded mt-1 whitespace-nowrap">Найден ML</span>
+                {% endif %}
+            </div>
+        </li>
+        {% endfor %}
+    </ul>
+
+    <div class="p-4 text-xs text-gray-400 border-t border-[#1c293c] flex flex-wrap items-center gap-3">
+        <span>🤖 "Найден ML/IQR" показывают как нашлась аномалия: одномерная статистика (IQR) проверяет признаки по отдельности, а ML их сочетание.</span>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

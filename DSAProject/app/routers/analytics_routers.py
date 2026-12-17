@@ -49,22 +49,57 @@ def comp_page(request: Request):
 
 @router.post("/compensation", response_class=HTMLResponse)
 def comp_action(request: Request, k: int = Form()):
-    threshold, affected_flights = data_state.bs.find_threshold_with_flights(k, data_state.flights_df)
-    if threshold is not None:
+    df = data_state.flights_df
+    total = len(df) if df is not None else 0
+
+    if k <= 0:
+        return templates.TemplateResponse(
+            request=request,
+            name="compensation.html",
+            context={"error": "Введите положительное число K"},
+        )
+
+    if k > total:
+        return templates.TemplateResponse(
+            request=request,
+            name="compensation.html",
+            context={"error": f"Нельзя компенсировать {k} рейсов: в базе всего {total}"},
+        )
+
+    threshold = data_state.bs.find_threshold(k)
+
+    if threshold is None:
+        return templates.TemplateResponse(
+            request=request,
+            name="compensation.html",
+            context={"error": "Не удалось найти порог задержки"},
+        )
+
+    if threshold <= 0:
         return templates.TemplateResponse(
             request=request,
             name="compensation.html",
             context={
-                "threshold_result": threshold,
-                "affected_flights": affected_flights
-            }
+                "threshold_result": 0,
+                "no_compensation": True,
+                "k": k,
+            },
         )
+
+    delayed_flights = df[df["departure_delay_min"] >= threshold]
+    top_flights = delayed_flights.sort_values(
+        "departure_delay_min", ascending=False
+    ).head(20)
+
     return templates.TemplateResponse(
         request=request,
         name="compensation.html",
-        context={"error": "Недостаточно рейсов"}
+        context={
+            "threshold_result": threshold,
+            "top_flights": top_flights.to_dict("records"),
+            "count_qualifying": len(delayed_flights),
+        },
     )
-
 
 @router.get("/stats", response_class=HTMLResponse)
 def stats_page(request: Request):

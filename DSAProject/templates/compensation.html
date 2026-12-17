@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 {% block title %}Компенсации{% endblock %}
 {% block content %}
-<h1 class="text-3xl font-bold mb-2">Вычислите порог, а не угадывайте</h1>
-<p class="text-gray-400 mb-8">Укажите, для скольких рейсов нужно выплатить компенсацию. Алгоритм найдет минимальный порог задержки для этого.</p>
+<h1 class="text-3xl font-bold mb-2">Вычислите порог, а не угадывайте.</h1>
+<p class="text-gray-400 mb-8">Укажите, для скольких рейсов нужно выплатить компенсацию. Алгоритм найдет минимальный порог задержки, для рейсов которых авиакомпания его выплатит.</p>
 
 <form method="POST" action="/compensation" class="glass p-6 flex gap-4 items-end mb-8">
     <div class="flex-1">
@@ -13,40 +13,56 @@
 </form>
 
 {% if threshold_result is not none %}
-<div class="glass p-8 glow-blue">
-    <p class="text-xs text-gray-500 uppercase tracking-wider mb-2">Минимальный порог задержки</p>
-    <p class="text-6xl font-bold mono text-[#38E6B0]">{{ threshold_result }} <span class="text-xl text-gray-500">мин</span></p>
-    <p class="text-sm text-gray-400 mt-2">Все рейсы с задержкой от {{ threshold_result }} минут попадают в список на компенсацию.</p>
-    <div class="mt-4 pt-4 border-t border-[#1c293c] text-xs text-gray-400 flex items-center gap-2">
-        🎯 Бинарный поиск по ответу O(log n)
-    </div>
-</div>
+    {% if no_compensation %}
+        <div class="glass p-8" style="border-color:#ef4444;">
+            <p class="text-xs text-red-400 uppercase tracking-wider mb-2">Компенсации не выплачиваются</p>
+            <p class="text-6xl font-bold mono text-gray-400">0 <span class="text-xl text-gray-500">мин</span></p>
+            <p class="text-sm text-gray-400 mt-3">
+                При K = {{ k }} порог задержки получился 0 минут.
+                Это значит, что рейсов с задержкой больше нуля меньше, чем K,
+                и назначать компенсацию не за что. Уменьшите K.
+            </p>
+        </div>
+    {% else %}
+        <div class="glass p-8 glow-blue">
+            <p class="text-xs text-gray-500 uppercase tracking-wider mb-2">Минимальный порог задержки</p>
+            <p class="text-6xl font-bold mono text-[#38E6B0]">{{ threshold_result }} <span class="text-xl text-gray-500">мин</span></p>
+            <p class="text-sm text-gray-400 mt-2">
+                Все рейсы с задержкой от {{ threshold_result }} минут попадают в список на компенсацию
+                (подходит рейсов: {{ count_qualifying }}).
+            </p>
+
+            {% if top_flights %}
+            <details class="mt-6 pt-4 border-t border-[#1c293c] group cursor-pointer">
+                <summary class="text-sm font-bold text-[#4389FF] hover:text-blue-400 transition select-none">
+                    Показать Топ-20 самых задержанных рейсов (нажмите)
+                </summary>
+                <div class="mt-4 space-y-2 cursor-default">
+                    {% for flight in top_flights %}
+                    <div class="flex justify-between items-center bg-[#080f1e] p-3 rounded-lg border border-[#1c293c]">
+                        <div class="flex-1 min-w-0 pr-4 flex items-center gap-3">
+                            <span class="text-white font-bold mono whitespace-nowrap">{{ flight['flight_id'] }}</span>
+                            <span class="text-sm text-gray-400 truncate">
+                                {{ flight['airline'] }} | {{ flight['origin_airport'] }} ✈️ {{ flight['destination_airport'] }}
+                            </span>
+                        </div>
+                        <div class="shrink-0">
+                            <span class="text-red-400 font-bold mono bg-red-900/30 px-3 py-1 rounded border border-red-500/30 whitespace-nowrap">
+                                +{{ flight['departure_delay_min'] }} мин
+                            </span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </details>
+            {% endif %}
+
+            <div class="mt-6 pt-4 border-t border-[#1c293c] text-xs text-gray-400 flex items-center gap-2">
+                🎯 Бинарный поиск по ответу: O(n · log R)
+            </div>
+        </div>
+    {% endif %}
 {% endif %}
 
-{% if affected_flights %}
-<div class="mt-4">
-    <h3>Рейсы под компенсацию (топ-{{ affected_flights|length }}):</h3>
-    <table class="table table-striped">
-        <thead>
-            <tr>
-                <th>Flight ID</th>
-                <th>Airline</th>
-                <th>Route</th>
-                <th>Delay (min)</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for flight in affected_flights %}
-            <tr>
-                <td>{{ flight.flight_id }}</td>
-                <td>{{ flight.airline }}</td>
-                <td>{{ flight.origin_airport }} → {{ flight.destination_airport }}</td>
-                <td class="text-danger">{{ flight.departure_delay_min }}</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-</div>
-{% endif %}
-
+{% if error %}<div class="mt-6 bg-red-900/30 text-red-400 p-4 rounded-lg">{{ error }}</div>{% endif %}
 {% endblock %}

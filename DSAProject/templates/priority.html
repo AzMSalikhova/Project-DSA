@@ -1,29 +1,37 @@
 {% extends "base.html" %}
-{% block title %}Самые прибыльные рейсы{% endblock %}
+{% block title %}Топ рейсов по выручке{% endblock %}
+
 {% block content %}
-<h1 class="text-3xl font-bold mb-2">Рейсы с наибольшей выручкой</h1>
-<p class="text-gray-400 mb-8">Быстрый срез самых доходных операций.</p>
+<h1 class="text-3xl font-bold mb-2">Рейсы с максимальной выручкой.</h1>
+<p class="text-gray-400 mb-8">Бинарная max-куча держит наверху рейсы с наибольшей выручкой, можем получить топ мгновенно.</p>
 
 <div class="glass overflow-hidden">
     <div class="p-4 bg-[#0c1423] border-b border-[#1c293c] flex justify-between text-xs text-gray-400 uppercase">
-        <span>Самые прибыльные рейсы</span><span>Выручка</span>
+        <span>Топ рейсов по выручке</span>
     </div>
+
     <ul class="divide-y divide-[#1c293c]">
         {% for flight in flight_queue %}
-        <li class="p-4 flex items-center justify-between hover:bg-[#121e31]">
-            <div class="flex items-center gap-4">
+        <li class="p-4 flex items-center justify-between hover:bg-[#121e31] transition">
+            <div class="flex items-center gap-4 min-w-0">
                 <span class="text-gray-500 mono text-sm w-6">{{ loop.index }}</span>
-                <div>
-                    <p class="font-bold text-white mono">{{ flight.flight_id }}</p>
-                    <p class="text-xs text-gray-500">{{ flight.airline }}</p>
+                <div class="min-w-0">
+                    <p class="font-bold text-white mono">{{ flight['flight_id'] }}</p>
+                    <p class="text-xs text-gray-500 truncate">
+                        {{ flight['airline'] }} | Из {{ flight['origin'] }} в {{ flight['destination'] }}
+                    </p>
                 </div>
             </div>
-            <div class="bg-emerald-900/30 text-emerald-400 px-3 py-1 rounded border border-emerald-500/30 mono">
-                ${{ "%.2f"|format(flight.ticket_revenue_usd) }}
+
+            <div class="bg-green-900/30 text-[#38E6B0] px-3 py-1 rounded border border-green-500/30 mono whitespace-nowrap">
+                ${{ "%.2f"|format(flight['revenue']) }}
             </div>
         </li>
         {% endfor %}
     </ul>
-    <div class="p-4 text-xs text-gray-400 border-t border-[#1c293c]">📊 Сортировка по выручке через MaxHeap O(n log n)</div>
+
+    <div class="p-4 text-xs text-gray-400 border-t border-[#1c293c] flex items-center gap-2">
+        ⚡ Вставка и извлечение максимума: O(log n)
+    </div>
 </div>
 {% endblock %}

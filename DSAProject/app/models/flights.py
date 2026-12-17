@@ -38,7 +38,7 @@ class Flight(Base):
     day_of_week: Mapped[str] = mapped_column(String(20), default="Unknown")
     month: Mapped[int] = mapped_column(default=1)
     quarter: Mapped[int] = mapped_column(default=1)
-    year: Mapped[int] = mapped_column(default=2024)
+    year: Mapped[int] = mapped_column(default=2026)
     holiday_flag: Mapped[int] = mapped_column(default=0)
     cancellation_flag: Mapped[int] = mapped_column(default=0)
     diversion_flag: Mapped[int] = mapped_column(default=0)

@@ -1,26 +1,30 @@
 {% extends "base.html" %}
 {% block title %}Хабы{% endblock %}
+
 {% block content %}
-<h1 class="text-3xl font-bold mb-2">Главные хабы сети</h1>
-<p class="text-gray-400 mb-8">Ранжирование аэропортов по их значимости с помощью алгоритма PageRank.</p>
+<h1 class="text-3xl font-bold mb-2">Главные хабы сети.</h1>
+<p class="text-gray-400 mb-8">Ранжирование аэропортов по значимости с помощью алгоритма PageRank (чем выше число, тем больше связей с другими важными аэропортами. 1.0000 - максимум).</p>
 
 <div class="glass p-6">
-    <h3 class="text-sm font-bold text-gray-400 uppercase mb-4">Топ-5 аэропортов по PageRank</h3>
+    <h3 class="text-sm font-bold text-gray-400 uppercase mb-4">Топ-5 аэропортов-хабов</h3>
+
     <div class="space-y-4">
-        {% for airport, score in top_airports %}
+        {% for hub in top_airports %}
         <div>
             <div class="flex justify-between text-sm mb-1">
-                <span class="font-bold text-white mono">{{ airport }}</span>
-
-                <span class="text-[#38E6B0] mono">{{ "%.4f"|format(score) }}</span>
+                <span class="font-bold text-white mono">{{ hub.airport }}</span>
+                <span class="text-[#38E6B0] mono">{{ "%.4f"|format(hub.score) }}</span>
             </div>
             <div class="w-full bg-[#1c293c] h-2 rounded-full overflow-hidden">
-
-                <div class="bg-gradient-to-r from-[#4389FF] to-[#7958e9] h-full rounded-full" style="width: {{ (score / top_airports[0][1]) * 100 }}%;"></div>
+                <div class="bg-gradient-to-r from-[#4389FF] to-[#7958e9] h-full rounded-full"
+                     style="width: {{ hub.width }}%;"></div>
             </div>
         </div>
         {% endfor %}
     </div>
-    <div class="mt-6 pt-4 border-t border-[#1c293c] text-xs text-gray-400">🕸️ Анализ графов (PageRank)</div>
+
+    <div class="mt-6 pt-4 border-t border-[#1c293c] text-xs text-gray-400">
+        🕸️ PageRank: значимость определяется тем, что на аэропорт ссылаются много других аэропортов
+    </div>
 </div>
 {% endblock %}

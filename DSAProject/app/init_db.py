@@ -7,7 +7,7 @@ from app.database import DB_PATH
 
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-EXCEL_PATH = BASE_DIR / "Airline_Operations_Analytics_Dataset.xlsx"
+EXCEL_PATH = BASE_DIR / "Airline_Operations_Analytics_Dataset_graph_optimized.xlsx"
 
 
 def init_db():
@@ -25,7 +25,6 @@ def init_db():
     print("Загрузка данных из Excel...")
     df = pd.read_excel(EXCEL_PATH)
 
-    # Переименовываем все колонки в snake_case
     df.columns = [c.lower().replace(" ", "_") for c in df.columns]
 
     df.to_sql("flights", con=engine, if_exists="append", index=False)

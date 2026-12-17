@@ -5,11 +5,11 @@ from app.structures import (
     SegmentTree,
     BinarySearch,
     BinaryHeap,
+    PageRank,
     Bootstrap,
     LSHIndex,
-    PageRank,
+    AnomalyDetector,
 )
-
 
 hash_map = MyHashMap()
 st = None
@@ -19,14 +19,19 @@ flights_df = None
 bootstrap = None
 lsh = None
 top_airports = []
+isf = None
 
 
 def load_structures():
-    global st, bs, bootstrap, lsh, flights_df, top_airports
-    if len(hash_map) > 0: return
+    global st, bs, flights_df, bootstrap, lsh, top_airports, isf
+
+    if len(hash_map) > 0:
+        return
 
     print("Загрузка алгоритмов...")
     df = pd.read_sql("SELECT * FROM flights", con=engine)
+
+    df.columns = [str(c).lower().replace(" ", "_") for c in df.columns]
     flights_df = df
 
     delays = df["departure_delay_min"].tolist()
@@ -37,20 +42,20 @@ def load_structures():
         d = row.to_dict()
         d["row_index"] = index
         hash_map.put(d["flight_id"], d)
-        if d["departure_delay_min"] > 100:
-            flight_queue.insert(d["flight_id"], d["departure_delay_min"])
+        flight_queue.insert(d["flight_id"], d["ticket_revenue_usd"])
 
     st = SegmentTree(delays)
     bs = BinarySearch(delays)
     bootstrap = Bootstrap(revenues)
 
-    pagerank = PageRank(routes)
+    pagerank = PageRank(routes, d=0.85, iterations=20)
     top_airports = pagerank.get_top(5)
 
     profiles = {}
     for airline, dest in zip(df["airline"], df["destination_airport"]):
         profiles.setdefault(airline, set()).add(dest)
+    lsh = LSHIndex(profiles, band_size=4)
 
-    lsh = LSHIndex(profiles)
+    isf = AnomalyDetector(df)
 
     print("Все алгоритмы загружены!")
